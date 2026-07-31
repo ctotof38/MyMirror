@@ -40,8 +40,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.totof.mymirror.ui.theme.MyMirrorTheme
-import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCoroutine
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -183,10 +183,6 @@ fun CameraPreview(
     }
 }
 
-suspend fun Context.getCameraProvider(): ProcessCameraProvider = suspendCoroutine { continuation ->
-    ProcessCameraProvider.getInstance(this).also { future ->
-        future.addListener({
-            continuation.resume(future.get())
-        }, ContextCompat.getMainExecutor(this))
-    }
+suspend fun Context.getCameraProvider(): ProcessCameraProvider = withContext(Dispatchers.IO) {
+    ProcessCameraProvider.getInstance(this@getCameraProvider).get()
 }
